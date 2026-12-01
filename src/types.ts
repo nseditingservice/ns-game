@@ -320,6 +320,7 @@ export interface Prefs extends Rec {
   exerciseMuscles?: Record<string, string>; // lower-case exercise name → muscle
   setsTarget?: number; // hard sets per muscle per week
   estimatePresets?: number[]; // minutes
+  quickTagIds?: string[]; // tags shown in "What are you doing now?", in order (empty = 10 most used)
   top4By?: "things" | "tags";
   top4Hidden?: string[];
   urgeTriggers?: string[];

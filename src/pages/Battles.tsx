@@ -211,7 +211,7 @@ function BattleEditor({ battle, onClose }: { battle: Battle; onClose: () => void
   return (
     <Modal title={isNew ? "New battle" : "Edit battle"} onClose={onClose}>
       <div className="row">
-        <input className="emoji-input" value={b.emoji} onChange={(e) => setB({ ...b, emoji: lastEmoji(e.target.value) })} />
+        <input className="emoji-input" title="Paste or type any emoji (Windows: Win + . · Mac: Ctrl + Cmd + Space · iPhone: 😀 key)" value={b.emoji} onChange={(e) => setB({ ...b, emoji: lastEmoji(e.target.value) })} />
         <input className="grow" autoFocus placeholder="Bad habit, e.g. Checking ex's Instagram" value={b.name} onChange={(e) => setB({ ...b, name: e.target.value })} />
       </div>
       <label>

@@ -158,7 +158,7 @@ function PillarFields({ i }: { i: number }) {
   return (
     <div className="pillar-edit">
       <div className="row wrap">
-        <input className="emoji-input" value={p.emoji} onChange={(e) => set({ emoji: lastEmoji(e.target.value) })} />
+        <input className="emoji-input" title="Paste or type any emoji (Windows: Win + . · Mac: Ctrl + Cmd + Space · iPhone: 😀 key)" value={p.emoji} onChange={(e) => set({ emoji: lastEmoji(e.target.value) })} />
         <input value={p.label} onChange={(e) => set({ label: e.target.value })} style={{ width: 120 }} />
         <input type="color" value={p.color} onChange={(e) => set({ color: e.target.value })} title="Bar colour" />
         <select

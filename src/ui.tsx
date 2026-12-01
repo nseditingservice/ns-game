@@ -137,3 +137,20 @@ export function lastEmoji(v: string): string {
   }
   return [...t].slice(-2).join("");
 }
+
+/** A small box you can paste or type ANY emoji into; it is used right away. */
+export function EmojiPaste({ onPick, title = "Paste or type any emoji" }: { onPick: (emoji: string) => void; title?: string }) {
+  return (
+    <input
+      className="emoji-input emoji-paste"
+      aria-label={title}
+      title={`${title} (Windows: Win + .  ·  Mac: Ctrl + Cmd + Space  ·  iPhone: 😀 key)`}
+      placeholder="＋"
+      value=""
+      onChange={(e) => {
+        const em = lastEmoji(e.target.value);
+        if (em) onPick(em);
+      }}
+    />
+  );
+}

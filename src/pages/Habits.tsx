@@ -365,7 +365,7 @@ function HabitEditor({ habit, onClose }: { habit: Habit; onClose: () => void }) 
   return (
     <Modal title={isNew ? "New habit" : "Edit habit"} onClose={onClose}>
       <div className="row">
-        <input className="emoji-input" value={h.emoji} onChange={(e) => setH({ ...h, emoji: lastEmoji(e.target.value) })} />
+        <input className="emoji-input" title="Paste or type any emoji (Windows: Win + . · Mac: Ctrl + Cmd + Space · iPhone: 😀 key)" value={h.emoji} onChange={(e) => setH({ ...h, emoji: lastEmoji(e.target.value) })} />
         <input className="grow" autoFocus placeholder="Habit name, e.g. Read" value={h.name} onChange={(e) => setH({ ...h, name: e.target.value })} />
       </div>
       <label>

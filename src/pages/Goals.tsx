@@ -4,7 +4,7 @@ import { PALETTE, uid, useList, useStore } from "../store";
 import { AREA_INFO, type Goal, type GoalLog, type GoalMetric, type Milestone, type Season, type Task } from "../types";
 import { addDays, fmtDay, quarterRange, todayStr, weekStart, weeksIn } from "../dates";
 import { breakdownGoal } from "../ai";
-import { celebrate, Empty, Modal } from "../ui";
+import { celebrate, EmojiPaste, Empty, Modal } from "../ui";
 import { BOSSES, defaultMilestones, fmtVal, HEROES, questState, ZONES, type QuestState } from "../quest";
 
 export default function Goals() {
@@ -77,7 +77,20 @@ function QuestView({ goal, logs, tasks }: { goal: Goal; logs: GoalLog[]; tasks: 
   const [editLog, setEditLog] = useState<GoalLog | null>(null);
   const m = goal.metric;
   const myLogs = logs.filter((l) => l.goalId === goal.id).sort((a, b) => b.date.localeCompare(a.date) || b.u - a.u);
-  const shownLogs = m && (m.mode === "monthly" || m.mode === "weekly") ? myLogs.slice(0, 30) : myLogs.slice(0, 30);
+  // The log shows one month at a time: this month by default, tap a month bar (or ‹ ›) to see another.
+  const thisMonth = todayStr().slice(0, 7);
+  const [logMonth, setLogMonth] = useState(thisMonth);
+  const shownLogs = myLogs.filter((l) => l.date.startsWith(logMonth));
+  const monthTotal = shownLogs.reduce((n, l) => n + l.value, 0);
+  const shiftMonth = (n: number) => {
+    const d = new Date(`${logMonth}-15T12:00:00`);
+    d.setMonth(d.getMonth() + n);
+    setLogMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  };
+  const pickMonth = (from: string) => {
+    setLogMonth(from.slice(0, 7));
+    setTimeout(() => document.getElementById(`qlog-${goal.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
 
   return (
     <>
@@ -100,7 +113,7 @@ function QuestView({ goal, logs, tasks }: { goal: Goal; logs: GoalLog[]; tasks: 
         <div className="quest-layout">
           <QuestMap goal={goal} st={st} />
           <div className="quest-hud">
-            <Hud goal={goal} st={st} />
+            <Hud goal={goal} st={st} onPickMonth={pickMonth} selectedMonth={logMonth} />
             {m ? <LogProgress goal={goal} st={st} logs={logs} tasks={tasks} /> : <p className="muted small">This quest moves forward as you complete its tasks below. Want to track a number instead (money, books, kg…)? Edit the quest and choose a measure.</p>}
             {st.done && !goal.done && (
               <button className="btn primary full" onClick={() => { put("goals", { ...goal, done: true }); celebrate(`Quest complete: ${goal.title}`, "🏆"); }}>
@@ -117,9 +130,29 @@ function QuestView({ goal, logs, tasks }: { goal: Goal; logs: GoalLog[]; tasks: 
       </section>
 
       {m && (
-        <section className="card">
-          <h2>📜 Quest log</h2>
-          {!myLogs.length && <Empty>No progress logged yet. Every entry moves your hero.</Empty>}
+        <section className="card" id={`qlog-${goal.id}`}>
+          <div className="card-head">
+            <h2>📜 Quest log · {fmtDay(`${logMonth}-01`, { month: "long", year: "numeric" })}</h2>
+            <span className="row">
+              <button className="btn ghost small" onClick={() => shiftMonth(-1)} aria-label="Previous month">
+                ‹
+              </button>
+              {logMonth !== thisMonth && (
+                <button className="btn ghost small" onClick={() => setLogMonth(thisMonth)}>
+                  This month
+                </button>
+              )}
+              <button className="btn ghost small" onClick={() => shiftMonth(1)} disabled={logMonth >= thisMonth} aria-label="Next month">
+                ›
+              </button>
+            </span>
+          </div>
+          {shownLogs.length > 0 && m.mode !== "latest" && (
+            <p className="muted small">
+              {shownLogs.length} entr{shownLogs.length === 1 ? "y" : "ies"} · total <b className="up">{fmtVal(monthTotal, m.unit)}</b>
+            </p>
+          )}
+          {!shownLogs.length && <Empty>{logMonth === thisMonth ? "Nothing logged this month yet. Every entry moves your hero." : "Nothing logged in this month."}</Empty>}
           <ul className="list">
             {shownLogs.map((l) => (
               <li key={l.id} className="entry-row" onClick={() => setEditLog(l)}>
@@ -242,7 +275,7 @@ function QuestMap({ goal, st }: { goal: Goal; st: QuestState }) {
 
 // ------------------------------------------------------------------ HUD
 
-function Hud({ goal, st }: { goal: Goal; st: QuestState }) {
+function Hud({ goal, st, onPickMonth, selectedMonth }: { goal: Goal; st: QuestState; onPickMonth?: (from: string) => void; selectedMonth?: string }) {
   const pct = Math.round(st.frac * 100);
   const maxH = Math.max(1, ...st.history.map((h) => h.total), st.target);
   const v = (n: number) => (st.kind === "tasks" ? `${Math.round(n)}` : fmtVal(n, st.unit));
@@ -296,10 +329,10 @@ function Hud({ goal, st }: { goal: Goal; st: QuestState }) {
       )}
       {st.history.length > 0 && (
         <div className="hud-history">
-          <div className="muted tiny">Past {goal.metric?.mode === "weekly" ? "weeks" : "months"} (★ = boss defeated)</div>
+          <div className="muted tiny">Past {goal.metric?.mode === "weekly" ? "weeks" : "months"} (★ = boss defeated) · tap a bar to see its log</div>
           <div className="bars small-bars">
             {st.history.map((h, i) => (
-              <div key={i} className="bar-col" title={`${h.label}: ${v(h.total)}`}>
+              <div key={i} className={`bar-col clickable ${goal.metric?.mode === "monthly" && selectedMonth === h.from.slice(0, 7) ? "sel" : ""}`} title={`${h.label}: ${v(h.total)} · tap to see its log`} onClick={() => onPickMonth?.(h.from)}>
                 <div className="bar-val">{h.hit ? "★" : ""}</div>
                 <div className="bar-fill" style={{ height: `${(h.total / maxH) * 100}%`, background: h.hit ? goal.color : "rgb(255 255 255 / 0.25)" }} />
                 <div className="bar-day">{h.label}</div>
@@ -451,21 +484,23 @@ function QuestEditor({ goal, onClose }: { goal: Goal | null; onClose: (newId?: s
         <label>
           Your hero
           <div className="emoji-pick">
-            {HEROES.map((h) => (
+            {[...HEROES, ...(g.hero && !HEROES.includes(g.hero) ? [g.hero] : [])].map((h) => (
               <button key={h} type="button" className={g.hero === h ? "on" : ""} onClick={() => setG({ ...g, hero: h })}>
                 {h}
               </button>
             ))}
+            <EmojiPaste onPick={(hero) => setG({ ...g, hero })} />
           </div>
         </label>
         <label>
           The boss
           <div className="emoji-pick">
-            {BOSSES.map((h) => (
+            {[...BOSSES, ...(g.boss && !BOSSES.includes(g.boss) ? [g.boss] : [])].map((h) => (
               <button key={h} type="button" className={g.boss === h ? "on" : ""} onClick={() => setG({ ...g, boss: h })}>
                 {h}
               </button>
             ))}
+            <EmojiPaste onPick={(boss) => setG({ ...g, boss })} />
           </div>
         </label>
       </div>

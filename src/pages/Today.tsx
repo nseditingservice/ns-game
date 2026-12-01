@@ -40,7 +40,7 @@ export default function Today({ go }: { go: Go }) {
   const [showXp, setShowXp] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
-  const { text: quote, author, credit } = useDailyQuote(today);
+  const { text: quote, author } = useDailyQuote(today);
 
   const xpToday = dayXp(today, ix);
   const xpItems = [...xpToday.items, ...extraXpForDay(today, data)];
@@ -59,7 +59,10 @@ export default function Today({ go }: { go: Go }) {
 
   const tagUse = new Map<string, number>();
   for (const e of Object.values(data.entries)) if (!e.del) tagUse.set(e.tagId, (tagUse.get(e.tagId) ?? 0) + 1);
-  const quickTags = [...tags].sort((a, b) => (tagUse.get(b.id) ?? 0) - (tagUse.get(a.id) ?? 0)).slice(0, 10);
+  const byUse = [...tags].sort((a, b) => (tagUse.get(b.id) ?? 0) - (tagUse.get(a.id) ?? 0));
+  const chosen = (prefs.quickTagIds ?? []).map((id) => tags.find((t) => t.id === id)).filter((t): t is (typeof tags)[number] => !!t);
+  const quickTags = chosen.length ? chosen : byUse.slice(0, 10);
+  const [editQuick, setEditQuick] = useState(false);
 
   const hour = new Date().getHours();
   const greeting = hour < 5 ? "Burning the midnight oil" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -166,7 +169,12 @@ export default function Today({ go }: { go: Go }) {
     now: (
       <section className="card">
         <div className="card-head">
-          <h2>What are you doing now?</h2>
+          <h2>
+            What are you doing now?{" "}
+            <button className="btn ghost small" title="Choose which tags show here" onClick={() => setEditQuick(true)}>
+              ✎
+            </button>
+          </h2>
           <button className="btn ghost small" onClick={() => go("calendar")}>
             Log past time →
           </button>
@@ -281,11 +289,6 @@ export default function Today({ go }: { go: Go }) {
           <p className="muted">{fmtDay(today, { weekday: "long", day: "numeric", month: "long" })}</p>
           <p className="quote-line" title={author}>
             “{quote}” <span className="muted">— {author}</span>
-            {credit && (
-              <a className="quote-credit" href={credit.href} target="_blank" rel="noreferrer">
-                {" "}· via {credit.text}
-              </a>
-            )}
           </p>
           <div className="head-pillars">
             <PillarsBar />
@@ -326,6 +329,7 @@ export default function Today({ go }: { go: Go }) {
         return <Fragment key={c.id}>{cards[c.id]}</Fragment>;
       })}
       {showCustomize && <CustomizeDash onClose={() => setShowCustomize(false)} />}
+      {editQuick && <QuickTagsEditor current={quickTags.map((t) => t.id)} onClose={() => setEditQuick(false)} />}
       {showHistory && (
         <Modal title={`XP history · ${xp.total.toLocaleString("en-US")} XP`} onClose={() => setShowHistory(false)}>
           <p className="muted small">Every point you've earned, newest first. XP is calculated from your log, so if you delete or change something, its XP changes too.</p>
@@ -382,5 +386,68 @@ function TodayTasks({ go }: { go: Go }) {
       )}
       <QuickAdd defaults={{ due: today }} placeholder="Add for today… e.g. Call client !1 ~15m" />
     </section>
+  );
+}
+
+/** Choose and order the tags shown in "What are you doing now?". */
+function QuickTagsEditor({ current, onClose }: { current: string[]; onClose: () => void }) {
+  const { setPrefs } = useStore();
+  const tags = useList("tags").filter((t) => !t.archived);
+  const [ids, setIds] = useState(current);
+  const shown = ids.map((id) => tags.find((t) => t.id === id)).filter((t): t is (typeof tags)[number] => !!t);
+  const rest = tags.filter((t) => !ids.includes(t.id)).sort((a, b) => a.name.localeCompare(b.name));
+  const move = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= ids.length) return;
+    const next = [...ids];
+    [next[i], next[j]] = [next[j], next[i]];
+    setIds(next);
+  };
+  return (
+    <Modal title="✎ What are you doing now? buttons" onClose={onClose}>
+      <p className="muted small">Tick the tags you want as buttons and put them in your order. Hidden tags still work everywhere else (Calendar, Things I Did). New tags are made in Things I Did → By tag.</p>
+      <h3>Shown ({shown.length})</h3>
+      <ul className="list customize-list">
+        {shown.map((t, i) => (
+          <li key={t.id} className="row between">
+            <label className="row grow">
+              <input type="checkbox" checked onChange={() => setIds(ids.filter((x) => x !== t.id))} />
+              {t.emoji} {t.name}
+            </label>
+            <span className="row">
+              <button className="btn ghost small" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">
+                ▲
+              </button>
+              <button className="btn ghost small" disabled={i === shown.length - 1} onClick={() => move(i, 1)} aria-label="Move down">
+                ▼
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {rest.length > 0 && (
+        <>
+          <h3>Hidden</h3>
+          <ul className="list customize-list">
+            {rest.map((t) => (
+              <li key={t.id} className="row muted">
+                <label className="row grow">
+                  <input type="checkbox" checked={false} onChange={() => setIds([...ids, t.id])} />
+                  {t.emoji} {t.name}
+                </label>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <div className="row between">
+        <button className="btn ghost small" onClick={() => { setPrefs({ quickTagIds: undefined }); onClose(); }}>
+          Reset (10 most used)
+        </button>
+        <button className="btn primary" disabled={!ids.length} onClick={() => { setPrefs({ quickTagIds: ids }); onClose(); }}>
+          Save
+        </button>
+      </div>
+    </Modal>
   );
 }

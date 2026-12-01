@@ -1,4 +1,4 @@
-import { useList, useStore } from "../store";
+import { uid, useList, useStore } from "../store";
 import { useMemo, useState } from "react";
 import type { MealQuality, Workout } from "../types";
 import { entryMins, workoutTagIds } from "../game";
@@ -178,9 +178,39 @@ interface WorkoutItem {
   details: string;
   notes: string;
   workout?: Workout;
+  fromCalendar?: boolean;
+}
+
+/** One box per day: timer/calendar time + everything you wrote down for that day. */
+function mergeByDay(list: WorkoutItem[]): WorkoutItem[] {
+  const byDate = new Map<string, WorkoutItem[]>();
+  for (const it of list) byDate.set(it.date, [...(byDate.get(it.date) ?? []), it]);
+  const out: WorkoutItem[] = [];
+  for (const [date, its] of byDate) {
+    const written = its.filter((i) => i.workout);
+    const timed = its.filter((i) => !i.workout);
+    const titles = [...new Set((written.length ? written : timed).map((i) => i.title))];
+    const starts = its.map((i) => i.start).filter((x): x is number => x != null);
+    const first = (written[0] ?? timed[0])!;
+    out.push({
+      key: date,
+      date,
+      start: starts.length ? Math.min(...starts) : null,
+      mins: its.reduce((n, i) => n + (i.mins || 0), 0),
+      title: titles.join(" + "),
+      emoji: first.emoji,
+      intensity: written.length ? Math.max(...written.map((i) => i.intensity ?? 0)) || null : null,
+      details: written.map((i) => i.details).filter(Boolean).join(" · "),
+      notes: its.map((i) => i.notes).filter(Boolean).join(" · "),
+      workout: written[0]?.workout,
+      fromCalendar: !written.length,
+    });
+  }
+  return out;
 }
 
 const INTENSITY = ["", "Easy", "Moderate", "Hard"];
+const fmtDur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}` : `${m} min`);
 const PAGE = 10;
 
 /** Workouts: tick grid + a fold-out list of what you trained, day by day. */
@@ -204,7 +234,7 @@ function WorkoutTrend({ onEdit }: { onEdit?: (w: Workout) => void }) {
       title: w.type,
       emoji: typeTag(w.type)?.emoji ?? "🏋️",
       intensity: w.intensity,
-      details: w.exercises.filter((x) => x.name.trim()).map((x) => `${x.name.trim()} ${x.sets} × ${x.reps}${x.weight ? ` @ ${x.weight} kg` : ""}`).join(" · "),
+      details: w.exercises.filter((x) => x.name.trim()).map((x) => `${x.name.trim()}${x.sets && x.reps ? ` ${x.sets} × ${x.reps}` : ""}${x.weight ? ` @ ${x.weight} kg` : ""}`).join(" · "),
       notes: w.notes,
       workout: w,
     }));
@@ -215,9 +245,14 @@ function WorkoutTrend({ onEdit }: { onEdit?: (w: Workout) => void }) {
       const t = tagOf(e.tagId);
       list.push({ key: e.id, date: e.date, start: e.start, mins: entryMins(e), title: t?.name ?? "Workout", emoji: t?.emoji ?? "🏋️", intensity: null, details: "", notes: e.note, workout: undefined });
     }
-    return list.sort((a, b) => b.date.localeCompare(a.date) || (b.start ?? 0) - (a.start ?? 0));
+    return mergeByDay(list).sort((a, b) => b.date.localeCompare(a.date));
   }, [workouts, entries, data, prefs]);
 
+  const typeFor = (title: string) => {
+    const types = prefs.workoutTypes ?? [];
+    const t = types.find((x) => x.name.toLowerCase() === title.toLowerCase()) ?? types.find((x) => x.tagId && data.tags[x.tagId]?.name === title);
+    return t?.name ?? "Strength";
+  };
   const days = new Set(items.map((i) => i.date));
   const wk = weekStart(today);
   const grid = dateRange(addDays(wk, -21), addDays(wk, 6));
@@ -266,22 +301,23 @@ function WorkoutTrend({ onEdit }: { onEdit?: (w: Workout) => void }) {
             <div key={it.key}>
               {(i === 0 || weekStart(visible[i - 1].date) !== weekStart(it.date)) && <div className="wl-week">{weekLabel(it.date)}</div>}
               <div
-                id={visible.findIndex((x) => x.date === it.date) === i ? `wk-${it.date}` : undefined}
-                className={`wl-item ${sel === it.date ? "hl" : ""} ${it.workout && onEdit ? "clickable" : ""}`}
-                onClick={() => it.workout && onEdit?.(it.workout)}
+                id={`wk-${it.date}`}
+                className={`wl-item ${sel === it.date ? "hl" : ""} ${onEdit ? "clickable" : ""}`}
+                onClick={() => onEdit?.(it.workout ?? { id: uid(), u: 0, date: it.date, type: typeFor(it.title), start: null, durationMins: 0, intensity: 2, exercises: [], notes: "" })}
               >
                 <div className="row between">
                   <b>
                     {fmtDay(it.date, { weekday: "short", day: "numeric", month: "short" })} · {it.emoji} {it.title}
                   </b>
-                  {it.intensity ? <span className={`chip int-${it.intensity}`}>{INTENSITY[it.intensity]}</span> : <span className="muted tiny">📅 from calendar</span>}
+                  {it.intensity ? <span className={`chip int-${it.intensity}`}>{INTENSITY[it.intensity]}</span> : it.fromCalendar ? <span className="muted tiny">📅 from calendar</span> : null}
                 </div>
                 <div className="muted small">
                   {it.start != null ? `${fmtTime(it.start)} · ` : ""}
-                  {it.mins ? `${it.mins} min` : ""}
+                  {it.mins ? fmtDur(it.mins) : "no time logged"}
                 </div>
                 {it.details && <div className="wl-ex">{it.details}</div>}
                 {it.notes && <div className="wl-ex">📝 {it.notes}</div>}
+                {it.fromCalendar && <span className="wl-add">+ add what you did</span>}
               </div>
             </div>
           ))}

@@ -52,7 +52,7 @@ export interface QuestState {
   reached: Milestone[];
   next: Milestone | null;
   done: boolean;
-  history: { label: string; total: number; hit: boolean }[];
+  history: { label: string; total: number; hit: boolean; from: string }[];
   logDays: number; // distinct days with progress logged
   streak: number; // consecutive days with a log (ending today/yesterday)
 }
@@ -88,7 +88,7 @@ export function questState(goal: Goal, allLogs: GoalLog[], tasks: Task[], today 
     for (let i = 0; i < 6; i++) {
       const pp = periodOf(m.mode, cursor);
       const total = sumLogs(logs.filter((l) => l.date >= pp.from && l.date <= pp.to));
-      history.unshift({ label: m.mode === "monthly" ? fmtDay(pp.from, { month: "short" }) : fmtDay(pp.from, { day: "numeric", month: "short" }), total, hit: total >= m.target });
+      history.unshift({ label: m.mode === "monthly" ? fmtDay(pp.from, { month: "short" }) : fmtDay(pp.from, { day: "numeric", month: "short" }), total, hit: total >= m.target, from: pp.from });
       cursor = addDays(pp.from, -1);
     }
     return finish({ ...base, kind: "metric", unit: m.unit, current, target: m.target, start: 0, frac: m.target ? current / m.target : 0, remaining, periodLabel: p.label, daysLeft, perDayNeeded: remaining > 0 ? remaining / daysLeft : 0, pacePerDay: pace, projected, history }, current >= m.target);

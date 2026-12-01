@@ -280,7 +280,7 @@ function WorkoutEditor({ w: initial, onClose }: { w: Workout; onClose: () => voi
           {newTag === "__new" && (
             <label className="row">
               Emoji
-              <input className="emoji-input" value={newEmoji} onChange={(e) => setNewEmoji(lastEmoji(e.target.value))} />
+              <input className="emoji-input" title="Paste or type any emoji (Windows: Win + . · Mac: Ctrl + Cmd + Space · iPhone: 😀 key)" value={newEmoji} onChange={(e) => setNewEmoji(lastEmoji(e.target.value))} />
             </label>
           )}
           <div className="row">

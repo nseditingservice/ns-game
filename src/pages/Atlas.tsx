@@ -284,7 +284,7 @@ function DomainEditor({ domain, onClose }: { domain: Domain; onClose: () => void
   return (
     <Modal title={isNew ? "New domain" : "Edit domain"} onClose={onClose}>
       <div className="row">
-        <input className="emoji-input" value={d.emoji} onChange={(e) => setD({ ...d, emoji: lastEmoji(e.target.value) })} />
+        <input className="emoji-input" title="Paste or type any emoji (Windows: Win + . · Mac: Ctrl + Cmd + Space · iPhone: 😀 key)" value={d.emoji} onChange={(e) => setD({ ...d, emoji: lastEmoji(e.target.value) })} />
         <input className="grow" autoFocus placeholder="e.g. Video Editing, Philosophy, Muay Thai" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
         <input type="color" value={d.color} onChange={(e) => setD({ ...d, color: e.target.value })} />
       </div>

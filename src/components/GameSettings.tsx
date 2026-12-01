@@ -56,7 +56,7 @@ export function GameSettings() {
         <div className="muted small">🍗 One-tap protein foods (Health page)</div>
         {foods.map((f, i) => (
           <div key={i} className="row" style={{ padding: "3px 0" }}>
-            <input className="emoji-input" value={f.emoji} onChange={(e) => setPrefs({ proteinFoods: foods.map((x, j) => (j === i ? { ...x, emoji: lastEmoji(e.target.value) } : x)) })} />
+            <input className="emoji-input" title="Paste or type any emoji (Windows: Win + . · Mac: Ctrl + Cmd + Space · iPhone: 😀 key)" value={f.emoji} onChange={(e) => setPrefs({ proteinFoods: foods.map((x, j) => (j === i ? { ...x, emoji: lastEmoji(e.target.value) } : x)) })} />
             <input className="grow" value={f.label} onChange={(e) => setPrefs({ proteinFoods: foods.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
             <input type="number" min={0} value={f.grams} onChange={(e) => setPrefs({ proteinFoods: foods.map((x, j) => (j === i ? { ...x, grams: Number(e.target.value) || 0 } : x)) })} style={{ width: 70 }} />
             <span className="muted small">g</span>
@@ -66,7 +66,7 @@ export function GameSettings() {
           </div>
         ))}
         <div className="row" style={{ paddingTop: 4 }}>
-          <input className="emoji-input" value={nf.emoji} onChange={(e) => setNf({ ...nf, emoji: lastEmoji(e.target.value) })} />
+          <input className="emoji-input" title="Paste or type any emoji (Windows: Win + . · Mac: Ctrl + Cmd + Space · iPhone: 😀 key)" value={nf.emoji} onChange={(e) => setNf({ ...nf, emoji: lastEmoji(e.target.value) })} />
           <input className="grow" placeholder="New food, e.g. Tofu 100g" value={nf.label} onChange={(e) => setNf({ ...nf, label: e.target.value })} />
           <input type="number" min={0} placeholder="g" value={nf.grams} onChange={(e) => setNf({ ...nf, grams: e.target.value })} style={{ width: 70 }} />
           <button
