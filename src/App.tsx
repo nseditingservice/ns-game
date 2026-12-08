@@ -38,8 +38,15 @@ export const NAV: { id: Page; label: string; icon: string; mobile?: boolean }[] 
 
 export type Go = (p: Page) => void;
 
+/** Pages that exist. An old or unknown link (e.g. #journal after it was removed) falls back to Today. */
+const PAGES = new Set<string>(["today", "calendar", "did", "habits", "health", "goals", "focus", "review", "trophies", "atlas", "tasks", "ideas", "settings", "more"]);
+const pageFromHash = (): Page => {
+  const h = location.hash.slice(1);
+  return (PAGES.has(h) ? h : "today") as Page;
+};
+
 export default function App() {
-  const [page, setPage] = useState<Page>(() => (location.hash.slice(1) as Page) || "today");
+  const [page, setPage] = useState<Page>(pageFromHash);
   const { timer, prefs } = useStore();
   const trophies = useTrophies();
   const sync = useSync();
@@ -48,7 +55,7 @@ export default function App() {
   const chimed = useRef<number | null>(null);
 
   useEffect(() => {
-    const onHash = () => setPage((location.hash.slice(1) as Page) || "today");
+    const onHash = () => setPage(pageFromHash());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);

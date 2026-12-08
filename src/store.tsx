@@ -75,7 +75,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Add tags introduced in later versions (fixed ids, so devices merge cleanly).
       for (const t of SEED_TAGS) if (!loaded.tags[t.id] && t.id === "tag-said-no") loaded.tags[t.id] = { ...t, u: 1 };
       // NS Game 2.0: keep an untouched copy of the data as it was before the first 2.0 launch.
-      if (saved?.data && !(await get(BACKUP_V1_KEY))) await set(BACKUP_V1_KEY, { at: Date.now(), data: saved.data });
+      // Never let this block the app from opening (e.g. if the phone's storage is full).
+      try {
+        if (saved?.data && !(await get(BACKUP_V1_KEY))) await set(BACKUP_V1_KEY, { at: Date.now(), data: saved.data });
+      } catch {
+        /* skip the snapshot */
+      }
       setData(loaded);
       if (saved?.local) setLocalState({ ...defaultLocal, ...saved.local });
       // Ask the browser not to evict our data (important on iPhone).
