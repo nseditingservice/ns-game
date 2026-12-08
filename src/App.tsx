@@ -45,6 +45,25 @@ const pageFromHash = (): Page => {
   return (PAGES.has(h) ? h : "today") as Page;
 };
 
+/** "Focus session complete" alert. Android phones only allow this through the service worker,
+ *  so try that first; a failed notification must never crash the app. */
+function notifyDone(label: string) {
+  try {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    const title = "Focus session complete 🎉";
+    if (navigator.serviceWorker?.getRegistration) {
+      navigator.serviceWorker
+        .getRegistration()
+        .then((reg) => (reg ? reg.showNotification(title, { body: label }) : new Notification(title, { body: label })))
+        .catch(() => {});
+      return;
+    }
+    new Notification(title, { body: label });
+  } catch {
+    /* notifications not supported here */
+  }
+}
+
 export default function App() {
   const [page, setPage] = useState<Page>(pageFromHash);
   const { timer, prefs } = useStore();
@@ -95,7 +114,7 @@ export default function App() {
     if (timer.plannedMins && remainingMs(timer, now) <= 0 && chimed.current !== timer.startedAt) {
       chimed.current = timer.startedAt;
       chime();
-      if ("Notification" in window && Notification.permission === "granted") new Notification("Focus session complete 🎉", { body: timer.label });
+      notifyDone(timer.label);
     }
   }, [timer, now]);
 
