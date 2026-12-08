@@ -113,6 +113,17 @@ function QuestView({ goal, logs, tasks }: { goal: Goal; logs: GoalLog[]; tasks: 
         <div className="quest-layout">
           <QuestMap goal={goal} st={st} />
           <div className="quest-hud">
+            {m && (m.mode === "monthly" || m.mode === "weekly") && goal.deadline && (
+              <div className="quest-fix">
+                <span className="small">
+                  ⚠ This quest restarts every {m.mode === "monthly" ? "month" : "week"}, so only this {m.mode === "monthly" ? "month's" : "week's"} money counts. To reach <b>{fmtVal(m.target, m.unit)}</b> in total by{" "}
+                  <b>{fmtDay(goal.deadline, { day: "numeric", month: "short", year: "numeric" })}</b>, count everything you log instead.
+                </span>
+                <button className="btn small primary" onClick={() => { put("goals", { ...goal, metric: { ...m, mode: "total", start: 0 } }); celebrate("Now counting your total until the deadline", "🎯"); }}>
+                  Count the total until the deadline
+                </button>
+              </div>
+            )}
             <Hud goal={goal} st={st} onPickMonth={pickMonth} selectedMonth={logMonth} />
             {m ? <LogProgress goal={goal} st={st} logs={logs} tasks={tasks} /> : <p className="muted small">This quest moves forward as you complete its tasks below. Want to track a number instead (money, books, kg…)? Edit the quest and choose a measure.</p>}
             {st.done && !goal.done && (
@@ -451,7 +462,7 @@ function QuestEditor({ goal, onClose }: { goal: Goal | null; onClose: (newId?: s
         >
           <option value="monthly">Monthly target: resets each month (income, sales…)</option>
           <option value="weekly">Weekly target: resets each week</option>
-          <option value="total">Running total: add up everything (savings, books, km…)</option>
+          <option value="total">Total by a deadline: add up everything (save $100K by June, books, km…)</option>
           <option value="latest">Latest number: reach a value (weight, MRR, followers…)</option>
           <option value="tasks">Tasks: progress = completed tasks</option>
         </select>
@@ -512,7 +523,7 @@ function QuestEditor({ goal, onClose }: { goal: Goal | null; onClose: (newId?: s
         </label>
         <label>
           Deadline (optional)
-          <input type="date" value={g.deadline ?? ""} onChange={(e) => setG({ ...g, deadline: e.target.value || undefined })} />
+          <input type="date" value={g.deadline ?? ""} onChange={(e) => { const deadline = e.target.value || undefined; setG(deadline && g.metric && (g.metric.mode === "monthly" || g.metric.mode === "weekly") ? { ...g, deadline, metric: { ...g.metric, mode: "total", start: 0 } } : { ...g, deadline }); }} />
         </label>
         <label>
           Colour

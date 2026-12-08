@@ -5,7 +5,6 @@ import { chime, remainingMs, timerDisplay, useNow } from "./focus";
 import { titleFor, useXp } from "./game";
 import { celebrate, Toasts } from "./ui";
 import { useTrophies } from "./achievements";
-import JournalPage from "./pages/Journal";
 import Trophies from "./pages/Trophies";
 import Atlas from "./pages/Atlas";
 import Tasks from "./pages/Tasks";
@@ -32,7 +31,6 @@ export const NAV: { id: Page; label: string; icon: string; mobile?: boolean }[] 
   { id: "goals", label: "Quests", icon: "🗺️" },
   { id: "atlas", label: "Mind Atlas", icon: "🌌" },
   { id: "focus", label: "Focus", icon: "⏱️" },
-  { id: "journal", label: "Journal", icon: "🖋️" },
   { id: "review", label: "Review", icon: "📝" },
   { id: "trophies", label: "Trophies", icon: "🏆" },
   { id: "settings", label: "Settings", icon: "⚙️" },
@@ -160,7 +158,6 @@ export default function App() {
         {page === "goals" && <Goals />}
         {page === "focus" && <Focus />}
         {page === "review" && <ReviewPage />}
-        {page === "journal" && <JournalPage />}
         {page === "trophies" && <Trophies />}
         {page === "atlas" && <Atlas />}
         {page === "tasks" && <Tasks go={go} />}

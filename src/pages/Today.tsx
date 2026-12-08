@@ -268,9 +268,6 @@ export default function Today({ go }: { go: Go }) {
       <section className="card">
         <div className="card-head">
           <h2>🖋️ What did I learn today?</h2>
-          <button className="btn ghost small" onClick={() => go("journal")}>
-            Journal →
-          </button>
         </div>
         <textarea rows={3} placeholder="One idea, lesson or insight from today… (+10 XP)" value={journal?.learned ?? ""} onChange={(e) => setJournal(e.target.value)} />
       </section>

@@ -99,7 +99,7 @@ function LearnedModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="📖 I learned something" onClose={onClose}>
       <textarea autoFocus rows={3} placeholder="One idea, lesson or insight…" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && save()} />
-      <p className="muted tiny">Saved in "What did I learn today?" (Journal). Counts once per day for the Mind bar.</p>
+      <p className="muted tiny">Saved in "What did I learn today?" on your dashboard. Counts once per day for the Mind bar.</p>
       <button className="btn primary" disabled={!text.trim()} onClick={save}>
         Save
       </button>

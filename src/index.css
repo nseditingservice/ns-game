@@ -886,3 +886,4 @@ button.wg-day.on { cursor: pointer; }
 .hud-history .bar-col.clickable { cursor: pointer; border-radius: 6px; }
 .hud-history .bar-col.clickable:hover { background: var(--accent-soft); }
 .hud-history .bar-col.sel { background: var(--accent-soft); outline: 1px solid var(--accent); }
+.quest-fix { display: flex; flex-direction: column; gap: 8px; background: rgb(251 191 36 / 0.1); border: 1px solid rgb(251 191 36 / 0.35); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
