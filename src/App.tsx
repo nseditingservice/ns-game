@@ -54,7 +54,10 @@ function notifyDone(label: string) {
     if (navigator.serviceWorker?.getRegistration) {
       navigator.serviceWorker
         .getRegistration()
-        .then((reg) => (reg ? reg.showNotification(title, { body: label }) : new Notification(title, { body: label })))
+        .then((reg) => {
+          if (reg) return reg.showNotification(title, { body: label });
+          new Notification(title, { body: label });
+        })
         .catch(() => {});
       return;
     }
