@@ -272,7 +272,7 @@ function AddAmount({ unit, onAdd }: { unit?: string; onAdd: (n: number) => void 
           +{k}
         </button>
       ))}
-      <input type="number" inputMode="numeric" placeholder="any number" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} />
+      <input type="number" inputMode="numeric" placeholder="any number" title={`Add any number of ${unit || "items"}`} value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} />
       <button className="btn primary small" disabled={!ok} onClick={submit}>
         Add
       </button>
