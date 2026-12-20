@@ -200,20 +200,19 @@ export function ChallengeCard({ c, onEdit }: { c: Challenge; onEdit: () => void 
           </button>
         )}
         {p.status === "active" && c.kind === "number" && c.source === "manual" && (
-          <span className="row">
-            <button className="btn ghost small" onClick={() => put("challenges", { ...c, manualValue: Math.max(0, (c.manualValue ?? 0) - 1) })}>
-              −1
-            </button>
-            <button className="btn primary small" onClick={() => put("challenges", { ...c, manualValue: (c.manualValue ?? 0) + 1 })}>
-              +1 {c.unit ?? ""}
-            </button>
-          </span>
+          <AddAmount
+            unit={c.unit}
+            onAdd={(n) => {
+              put("challenges", { ...c, manualValue: Math.max(0, (c.manualValue ?? 0) + n) });
+              if (n > 0) celebrate(`+${n}${c.unit ? ` ${c.unit}` : ""}`, c.emoji || "🏁");
+            }}
+          />
         )}
         {p.status === "active" && c.kind === "number" && c.source !== "manual" && <span className="muted tiny">fills itself from your {c.source === "time" ? "calendar" : c.source === "workouts" ? "workouts" : "$ quests"}</span>}
       </div>
       {c.plan && <p className="muted small">🧭 My plan: “{c.plan}”</p>}
 
-      {(p.status === "finish" || finishing) && <FinishLine c={c} suggested={suggestedResult(p)} />}
+      {(p.status === "finish" || finishing) && <FinishLine c={c} suggested={suggestedResult(p)} onCancel={p.status === "finish" ? undefined : () => setFinishing(false)} />}
       {p.status === "active" && !finishing && (
         <button className="link-inline small" onClick={() => setFinishing(true)}>
           Finish early →
@@ -223,7 +222,7 @@ export function ChallengeCard({ c, onEdit }: { c: Challenge; onEdit: () => void 
   );
 }
 
-function FinishLine({ c, suggested }: { c: Challenge; suggested: "won" | "partly" | "missed" }) {
+function FinishLine({ c, suggested, onCancel }: { c: Challenge; suggested: "won" | "partly" | "missed"; onCancel?: () => void }) {
   const { put } = useStore();
   const [result, setResult] = useState<"won" | "partly" | "missed">(suggested);
   const [lesson, setLesson] = useState(c.lesson ?? "");
@@ -242,10 +241,45 @@ function FinishLine({ c, suggested }: { c: Challenge; suggested: "won" | "partly
         ))}
       </div>
       <input placeholder="One line: what did I learn?" value={lesson} onChange={(e) => setLesson(e.target.value)} />
-      <button className="btn primary" onClick={save}>
-        Save result (completion date: {fmtD(todayStr())})
-      </button>
+      <div className="row between wrap">
+        <button className="btn primary" onClick={save}>
+          Save result (completion date: {fmtD(todayStr())})
+        </button>
+        {onCancel && (
+          <button className="btn ghost small" onClick={onCancel}>
+            Not yet, keep going
+          </button>
+        )}
+      </div>
     </div>
+  );
+}
+
+/** Quick add: +1 / +5 / +10 / +20, or type any amount (e.g. 100 emails sent today). */
+function AddAmount({ unit, onAdd }: { unit?: string; onAdd: (n: number) => void }) {
+  const [v, setV] = useState("");
+  const n = Math.round(Number(v));
+  const ok = v.trim() !== "" && Number.isFinite(n) && n !== 0;
+  const submit = () => {
+    if (!ok) return;
+    onAdd(n);
+    setV("");
+  };
+  return (
+    <span className="wc-add">
+      {[1, 5, 10, 20].map((k) => (
+        <button key={k} className="btn small" onClick={() => onAdd(k)}>
+          +{k}
+        </button>
+      ))}
+      <input type="number" inputMode="numeric" placeholder="any number" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} />
+      <button className="btn primary small" disabled={!ok} onClick={submit}>
+        Add
+      </button>
+      <button className="btn ghost small" title="Undo 1" onClick={() => onAdd(-1)}>
+        −1
+      </button>
+    </span>
   );
 }
 

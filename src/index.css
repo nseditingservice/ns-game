@@ -932,3 +932,7 @@ button.wg-day.on { cursor: pointer; }
 .wc-mini-bar span { display: block; height: 100%; background: var(--ok); }
 @media (max-width: 800px) { .wc-days { gap: 4px; } .wc-box { width: 28px; height: 28px; } .wc-kinds { grid-template-columns: 1fr; } .wc-strip { flex-wrap: wrap; } }
 .wc-last { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; margin-bottom: 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid rgb(251 191 36 / 0.35); }
+.wc-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wc-add input { width: 120px; }
+.ns-says .ns-text { animation: nsFade 0.4s ease; }
+@keyframes nsFade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }

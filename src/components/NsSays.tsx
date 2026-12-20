@@ -1,7 +1,7 @@
 // "NS says": one short line under the quote with a fact about YOUR data.
 // Wins first, then progress, then a gentle heads-up only when something has slipped 2+ days.
 // Never advice, never "you should". Runs locally: no AI, no network.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useList, useStore } from "../store";
 import { addDays, dateRange, fmtHours, todayStr, weekStart } from "../dates";
 import { bestStreak, entryMins, habitStatus, habitStreak, isScheduled, isWasted, useIndex } from "../game";
@@ -117,10 +117,17 @@ export function NsSays() {
     return out.sort((a, b) => b.score - a.score).slice(0, 5);
   }, [challenges, ix, goals, goalLogs, tasks, battles, urges, entries, meals, healthDays, workouts, prefs, data.healthDays, today]);
 
+  // Rotate by itself every 5 seconds, forever (tap still skips ahead).
+  useEffect(() => {
+    if (lines.length < 2) return;
+    const t = setInterval(() => setI((n) => n + 1), 5000);
+    return () => clearInterval(t);
+  }, [lines.length]);
+
   if (prefs.nsSays === false || !lines.length) return null;
   const cur = lines[i % lines.length];
   return (
-    <button className={`ns-says ${cur.record ? "record" : ""}`} onClick={() => setI(i + 1)} title={lines.length > 1 ? "Tap for the next one" : undefined}>
+    <button key={i % lines.length} className={`ns-says ${cur.record ? "record" : ""}`} onClick={() => setI(i + 1)} title={lines.length > 1 ? "Changes every 5 seconds · tap for the next one" : undefined}>
       <span className="ns-badge">{cur.record ? "🏆" : "NS"}</span>
       <span className="ns-text">
         {cur.record ? (
