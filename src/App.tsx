@@ -14,6 +14,7 @@ import Today from "./pages/Today";
 import Calendar from "./pages/Calendar";
 import Did from "./pages/Did";
 import Habits from "./pages/Habits";
+import Challenges from "./pages/Challenges";
 import Health from "./pages/Health";
 import Goals from "./pages/Goals";
 import Focus from "./pages/Focus";
@@ -26,6 +27,7 @@ export const NAV: { id: Page; label: string; icon: string; mobile?: boolean }[] 
   { id: "calendar", label: "Calendar", icon: "📅", mobile: true },
   { id: "did", label: "Things I Did", icon: "📊" },
   { id: "habits", label: "Habits", icon: "✅", mobile: true },
+  { id: "challenges", label: "Weekly Challenge", icon: "🏁" },
   { id: "health", label: "Health", icon: "💪", mobile: true },
   { id: "ideas", label: "Ideas", icon: "💡" },
   { id: "goals", label: "Quests", icon: "🗺️" },
@@ -39,7 +41,7 @@ export const NAV: { id: Page; label: string; icon: string; mobile?: boolean }[] 
 export type Go = (p: Page) => void;
 
 /** Pages that exist. An old or unknown link (e.g. #journal after it was removed) falls back to Today. */
-const PAGES = new Set<string>(["today", "calendar", "did", "habits", "health", "goals", "focus", "review", "trophies", "atlas", "tasks", "ideas", "settings", "more"]);
+const PAGES = new Set<string>(["today", "challenges", "calendar", "did", "habits", "health", "goals", "focus", "review", "trophies", "atlas", "tasks", "ideas", "settings", "more"]);
 const pageFromHash = (): Page => {
   const h = location.hash.slice(1);
   return (PAGES.has(h) ? h : "today") as Page;
@@ -183,6 +185,7 @@ export default function App() {
         {page === "calendar" && <Calendar go={go} />}
         {page === "did" && <Did />}
         {page === "habits" && <Habits />}
+        {page === "challenges" && <Challenges />}
         {page === "health" && <Health />}
         {page === "goals" && <Goals />}
         {page === "focus" && <Focus />}
@@ -202,7 +205,7 @@ export default function App() {
             <small>{n.label}</small>
           </button>
         ))}
-        <button className={["did", "ideas", "goals", "atlas", "focus", "journal", "review", "trophies", "settings", "more"].includes(page) ? "active" : ""} onClick={() => go("more")}>
+        <button className={["did", "challenges", "ideas", "goals", "atlas", "focus", "journal", "review", "trophies", "settings", "more"].includes(page) ? "active" : ""} onClick={() => go("more")}>
           <span>☰</span>
           <small>More</small>
         </button>

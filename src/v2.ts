@@ -37,6 +37,7 @@ function withDefaults(p: PillarDef): PillarDef {
 }
 export const DASH_CARDS: { id: string; label: string }[] = [
   { id: "hero", label: "Level, stats & pillars" },
+  { id: "challenge", label: "🏁 This week's challenge" },
   { id: "tasks", label: "📋 Today's tasks" },
   { id: "habits", label: "✅ Today's habits" },
   { id: "now", label: "What are you doing now?" },
@@ -49,7 +50,12 @@ export const DASH_CARDS: { id: string; label: string }[] = [
 /** Card order with any cards added in later versions appended. */
 export function dashLayout(prefs: Prefs) {
   const saved = (prefs.dashCards ?? []).filter((c) => DASH_CARDS.some((d) => d.id === c.id));
-  for (const d of DASH_CARDS) if (!saved.some((c) => c.id === d.id)) saved.push({ id: d.id, hidden: false });
+  // Cards added in later versions go in their default spot (right after the card before them).
+  DASH_CARDS.forEach((d, i) => {
+    if (saved.some((c) => c.id === d.id)) return;
+    const prev = i > 0 ? saved.findIndex((c) => c.id === DASH_CARDS[i - 1].id) : -1;
+    saved.splice(prev + 1, 0, { id: d.id, hidden: false });
+  });
   return saved;
 }
 

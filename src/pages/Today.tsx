@@ -18,6 +18,7 @@ import { WasteCard } from "../components/WasteCard";
 import { CustomizeDash, MissionBadge, PillarsBar, VisionCard } from "../components/Dashboard";
 import { dashLayout } from "../v2";
 import { NsSays } from "../components/NsSays";
+import { ChallengeStrip } from "./Challenges";
 
 /** Always in hours: 0h · 45m → 0h 45m · 2h 40m */
 const fmtHM = (mins: number) => {
@@ -263,6 +264,7 @@ export default function Today({ go }: { go: Go }) {
     ) : null,
     waste: <WasteCard go={go} />,
     vision: <VisionCard />,
+    challenge: <ChallengeStrip go={() => go("challenges")} />,
     learn: (
       <section className="card">
         <div className="card-head">

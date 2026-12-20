@@ -6,6 +6,7 @@ import { useList, useStore } from "../store";
 import { addDays, dateRange, fmtHours, todayStr, weekStart } from "../dates";
 import { bestStreak, entryMins, habitStatus, habitStreak, isScheduled, isWasted, useIndex } from "../game";
 import { questState } from "../quest";
+import { activeChallenge, challengeProgress } from "../challenges";
 import { battleStats, lifeWeeks, proteinOn, proteinTargetOf } from "../v2";
 
 interface Line {
@@ -27,6 +28,7 @@ export function NsSays() {
   const meals = useList("meals");
   const healthDays = useList("healthDays");
   const workouts = useList("workouts");
+  const challenges = useList("challenges");
   const [i, setI] = useState(0);
   const today = todayStr();
 
@@ -100,13 +102,20 @@ export function NsSays() {
     const wToday = wasted(today, today);
     if (wToday >= 120) out.push({ icon: "⏳", text: `Wasted time passed ${fmtHours(wToday)} today.`, score: 18 });
 
+    // Weekly challenge progress.
+    const ch = activeChallenge(challenges, today);
+    if (ch) {
+      const p = challengeProgress(ch, data, today);
+      if (p.status === "active" && p.value > 0) out.push({ icon: "🏁", text: `Challenge "${ch.title}": ${p.label} so far.`, score: 58 + p.frac * 10 });
+    }
+
     // Always available: the clock.
     const w = lifeWeeks(prefs, today);
     const dayOfWeek = dateRange(weekStart(today), today).length;
     out.push({ icon: "⏳", text: `${w.left} weeks left. This one is ${Math.round((dayOfWeek / 7) * 100)}% gone.`, score: 1 });
 
     return out.sort((a, b) => b.score - a.score).slice(0, 5);
-  }, [ix, goals, goalLogs, tasks, battles, urges, entries, meals, healthDays, workouts, prefs, data.healthDays, today]);
+  }, [challenges, ix, goals, goalLogs, tasks, battles, urges, entries, meals, healthDays, workouts, prefs, data.healthDays, today]);
 
   if (prefs.nsSays === false || !lines.length) return null;
   const cur = lines[i % lines.length];

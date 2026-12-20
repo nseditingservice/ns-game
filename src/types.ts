@@ -326,6 +326,7 @@ export interface Prefs extends Rec {
   urgeTriggers?: string[];
   birthDate?: string; // YYYY-MM-DD, for "weeks left"
   nsSays?: boolean; // the "NS says" line on the dashboard (default on)
+  challengeIdeas?: string[]; // ideas for future weekly challenges
   missionYears?: number; // length of the life mission (default 30)
 }
 
@@ -377,6 +378,34 @@ export interface Urge extends Rec {
   note: string;
 }
 
+/** A weekly challenge (Monday → Sunday). */
+export interface Challenge extends Rec {
+  title: string;
+  emoji: string;
+  why: string;
+  plan: string; // if-then: when / where
+  kind: "daily" | "number" | "once";
+  start: string; // YYYY-MM-DD (a Monday by default)
+  end: string; // YYYY-MM-DD completion date (Sunday by default)
+  rewardXp: number;
+  // daily: tick each day
+  days?: Record<string, "done" | "miss">;
+  required?: number; // days needed to win (default: every day)
+  // number: reach a target
+  source?: "time" | "workouts" | "money" | "manual";
+  tagIds?: string[];
+  things?: string[];
+  target?: number; // hours for time, count for workouts, $ for money, anything for manual
+  unit?: string; // manual unit, e.g. "pages"
+  manualValue?: number;
+  // once: finish one thing
+  doneAt?: string;
+  // finish line
+  result?: "won" | "partly" | "missed";
+  completedAt?: string;
+  lesson?: string;
+}
+
 /** The vision board picture. id = "board" */
 export interface Vision extends Rec {
   image: string; // data URL (JPEG)
@@ -426,10 +455,11 @@ export interface Data {
   battles: Record<string, Battle>;
   urges: Record<string, Urge>;
   vision: Record<string, Vision>;
+  challenges: Record<string, Challenge>;
   meta: Record<string, Prefs | Timer>;
 }
 export type Col = keyof Data;
-export const COLS: Col[] = ["seasons", "goals", "tasks", "plans", "tags", "entries", "habits", "habitLogs", "healthDays", "workouts", "meals", "reviews", "wheels", "journal", "goalLogs", "domains", "ideas", "problems", "library", "sparks", "things", "battles", "urges", "vision", "meta"];
+export const COLS: Col[] = ["seasons", "goals", "tasks", "plans", "tags", "entries", "habits", "habitLogs", "healthDays", "workouts", "meals", "reviews", "wheels", "journal", "goalLogs", "domains", "ideas", "problems", "library", "sparks", "things", "battles", "urges", "vision", "challenges", "meta"];
 export type ItemOf<C extends Col> = Data[C][string];
 
 /** Device-only settings (never synced). */
@@ -441,4 +471,4 @@ export interface Local {
   dirty: string[]; // `${col}/${id}` waiting to upload
 }
 
-export type Page = "today" | "calendar" | "did" | "habits" | "health" | "goals" | "focus" | "review" | "journal" | "trophies" | "atlas" | "tasks" | "ideas" | "settings" | "more";
+export type Page = "today" | "challenges" | "calendar" | "did" | "habits" | "health" | "goals" | "focus" | "review" | "journal" | "trophies" | "atlas" | "tasks" | "ideas" | "settings" | "more";

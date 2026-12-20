@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { useStore } from "./store";
 import { AREAS, type Area, type Data, type Entry, type Habit, type HabitLog, type HealthDay, type Journal, type Meal, type Prefs, type Tag, type Urge, type Workout } from "./types";
 import { penaltyOf } from "./v2";
+import { challengeXp } from "./challenges";
 import { waterMl, waterTargetL } from "./water";
 import { questXp } from "./quest";
 import { addDays, todayStr, weekdayIdx } from "./dates";
@@ -193,6 +194,7 @@ export const XP_RULES = [
   ["Journal entry", "+10"],
   ["Task completed", "+10"],
   ["💡 Idea captured / executed", "+2 / +20"],
+  ["🏁 Weekly challenge won / partly", "reward / half"],
   ["🐸 Frog eaten (today's most important task)", "+15 more"],
   ["Goal achieved", "+200"],
   ["Weekly review written", "+50"],
@@ -344,6 +346,7 @@ export function polymathXp(d: Data): { date: string; label: string; xp: number; 
     if (i.domainIds.length >= 2 || i.links.length) out.push({ date: i.date, label: "Cross-pollination: idea connects fields", xp: 5, area: "mind" });
   }
   for (const b of alive(d.library ?? {})) if (b.status === "done" && b.finishedAt) out.push({ date: b.finishedAt, label: `Finished: ${b.title}`, xp: 20, area: "mind" });
+  for (const x of challengeXp(d)) out.push({ date: x.date, label: x.label, xp: x.xp, area: "spirit" });
   for (const s of alive(d.sparks ?? {})) {
     out.push({ date: s.date, label: "💡 Idea captured", xp: 2, area: "mind" });
     if (s.done && s.doneAt) out.push({ date: s.doneAt, label: `💡 Idea executed: ${s.text.slice(0, 40)}`, xp: 20, area: "work" });
