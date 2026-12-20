@@ -17,6 +17,7 @@ import { downloadBackup } from "../backup";
 import { WasteCard } from "../components/WasteCard";
 import { CustomizeDash, MissionBadge, PillarsBar, VisionCard } from "../components/Dashboard";
 import { dashLayout } from "../v2";
+import { NsSays } from "../components/NsSays";
 
 /** Always in hours: 0h · 45m → 0h 45m · 2h 40m */
 const fmtHM = (mins: number) => {
@@ -64,8 +65,6 @@ export default function Today({ go }: { go: Go }) {
   const quickTags = chosen.length ? chosen : byUse.slice(0, 10);
   const [editQuick, setEditQuick] = useState(false);
 
-  const hour = new Date().getHours();
-  const greeting = hour < 5 ? "Burning the midnight oil" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   const setJournal = (learned: string) => put("journal", { id: today, date: today, learned, grateful: journal?.grateful ?? "", thoughts: journal?.thoughts ?? "" });
 
@@ -279,14 +278,11 @@ export default function Today({ go }: { go: Go }) {
     <div className="page">
       <header className="page-head">
         <div>
-          <h1>
-            {greeting}
-            {prefs.name ? `, ${prefs.name}` : ""}
-          </h1>
-          <p className="muted">{fmtDay(today, { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h1 className="head-date">{fmtDay(today, { weekday: "long", day: "numeric", month: "long" })}</h1>
           <p className="quote-line" title={author}>
             “{quote}” <span className="muted">— {author}</span>
           </p>
+          <NsSays />
           <div className="head-pillars">
             <PillarsBar />
           </div>

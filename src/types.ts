@@ -325,6 +325,7 @@ export interface Prefs extends Rec {
   top4Hidden?: string[];
   urgeTriggers?: string[];
   birthDate?: string; // YYYY-MM-DD, for "weeks left"
+  nsSays?: boolean; // the "NS says" line on the dashboard (default on)
   missionYears?: number; // length of the life mission (default 30)
 }
 

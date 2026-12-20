@@ -887,3 +887,13 @@ button.wg-day.on { cursor: pointer; }
 .hud-history .bar-col.clickable:hover { background: var(--accent-soft); }
 .hud-history .bar-col.sel { background: var(--accent-soft); outline: 1px solid var(--accent); }
 .quest-fix { display: flex; flex-direction: column; gap: 8px; background: rgb(251 191 36 / 0.1); border: 1px solid rgb(251 191 36 / 0.35); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+/* Dashboard header: big date (no greeting) + "NS says" */
+.head-date { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+.ns-says { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 7px 12px; max-width: 560px; border-radius: 12px; font-size: 0.88rem; background: rgb(167 139 250 / 0.1); border: 1px solid rgb(167 139 250 / 0.3); }
+.ns-says:hover { border-color: var(--accent); }
+.ns-says.record { background: linear-gradient(90deg, rgb(251 191 36 / 0.18), rgb(244 114 182 / 0.08)); border-color: rgb(251 191 36 / 0.6); }
+.ns-badge { width: 26px; height: 26px; border-radius: 8px; display: inline-grid; place-items: center; font-weight: 900; font-size: 0.66rem; color: #fff; background: linear-gradient(135deg, var(--accent), #f472b6); flex-shrink: 0; }
+.ns-says.record .ns-badge { background: #fbbf24; color: #1a1200; }
+.ns-text { flex: 1; min-width: 0; }
+.ns-dots { color: var(--muted); font-size: 0.55rem; letter-spacing: 1px; white-space: nowrap; }
+@media (max-width: 800px) { .head-date { font-size: 1.45rem; } .ns-says { max-width: none; } }

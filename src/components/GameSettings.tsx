@@ -24,6 +24,12 @@ export function GameSettings() {
   return (
     <section className="card form">
       <h2>🎮 Game & health settings</h2>
+      <label className="row check-label">
+        <input type="checkbox" checked={prefs.nsSays !== false} onChange={(e) => setPrefs({ nsSays: e.target.checked })} />
+        <span>
+          💬 <b>"NS says" line</b> on the dashboard <span className="muted tiny">· one short fact about your own data, under the quote</span>
+        </span>
+      </label>
       <p className="muted small">Everything here is yours to change. Leave a number empty to use the default.</p>
       <div className="row wrap">
         <label>
